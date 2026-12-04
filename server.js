@@ -17,9 +17,15 @@ const DBF = path.join(DATA, 'db.json');
 fs.mkdirSync(FILES, { recursive: true });
 
 /* ---------- database (one JSON file, written atomically) ---------- */
+/* keep users' work safe: warn when this is a brand-new empty data folder but older data exists next to it; keep rolling backups */
+const FRESH = !fs.existsSync(DBF);
+let OLD_DATA = [];
+if (FRESH) { try { const par = path.resolve(__dirname, '..'); for (const d of fs.readdirSync(par)) { const c = path.join(par, d, 'data'); if (c !== DATA && fs.existsSync(path.join(c, 'db.json'))) OLD_DATA.push(c); } } catch (e) {} }
+else { try { const bd = path.join(DATA, 'backups'); fs.mkdirSync(bd, { recursive: true }); fs.copyFileSync(DBF, path.join(bd, 'db-' + new Date().toISOString().slice(0, 10) + '.json')); const all = fs.readdirSync(bd).sort(); all.slice(0, Math.max(0, all.length - 7)).forEach((f) => fs.rmSync(path.join(bd, f), { force: true })); } catch (e) {} }
 let db = fs.existsSync(DBF) ? JSON.parse(fs.readFileSync(DBF, 'utf8')) : JSON.parse(fs.readFileSync(path.join(__dirname, 'seed.json'), 'utf8'));
+db.settings = db.settings || {};
 let saveTimer = null;
-const flush = () => { fs.writeFileSync(DBF + '.tmp', JSON.stringify(db)); fs.renameSync(DBF + '.tmp', DBF); };
+const flush =() => { fs.writeFileSync(DBF + '.tmp', JSON.stringify(db)); fs.renameSync(DBF + '.tmp', DBF); };
 const save = () => { clearTimeout(saveTimer); saveTimer = setTimeout(flush, 80); };
 process.on('exit', () => { if (saveTimer) flush(); });
 for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => process.exit(0));
@@ -115,6 +121,20 @@ const startSession = (res, u) => {
 };
 const pubUser = (u) => ({ handle: u.handle, name: u.name, role: u.role, since: u.since, trades: u.trades, bans: u.bans });
 
+/* ---------- bank transfer (IBAN) payments: the customer pays into the owner's account, an admin confirms by hand ---------- */
+const BANK = 'Bank transfer';
+const ibanOk = (s) => {
+  const v = String(s || '').replace(/\s+/g, '').toUpperCase();
+  if (!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(v)) return null;
+  const r = (v.slice(4) + v.slice(0, 4)).replace(/[A-Z]/g, (c) => c.charCodeAt(0) - 55);
+  let m = 0; for (const ch of r) m = (m * 10 + +ch) % 97;
+  return m === 1 ? v : null;
+};
+const bankInfo = () => { const b = db.settings.bank; return b && b.iban ? { title: b.title || '', bank: b.bank || '', iban: b.iban, note: b.note || '' } : null; };
+const demoOn = () => db.settings.demo !== false;
+const bankOrdersOf = (handle) => db.orders.filter((o) => o.method === BANK && o.handle === handle && ['AWAITING', 'REVIEW', 'REJECTED'].includes(o.status))
+  .map((o) => ({ id: o.id, ref: o.ref, method: o.method, gameId: o.gameId, amount: o.amount, kind: o.kind, date: o.date, status: o.status, reason: o.reason || '' }));
+
 function stateFor(u) {
   const admin = u.role === 'admin';
   const inst = {};
@@ -126,10 +146,12 @@ function stateFor(u) {
     mods: db.mods,
     listings: db.listings.map(({ lib, ...l }) => l),
     library: db.libs[u.handle] || [],
-    orders: db.ords[u.handle] || [],
+    orders: [...bankOrdersOf(u.handle), ...(db.ords[u.handle] || [])],
+    pay: { demo: demoOn(), bank: bankInfo() },
+    bankQueue: admin ? db.orders.filter((o) => o.method === BANK && ['AWAITING', 'REVIEW'].includes(o.status)).map((o) => ({ id: o.id, ref: o.ref, handle: o.handle, gameId: o.gameId, amount: o.amount, kind: o.kind, status: o.status, txn: o.txn || '', date: o.date })) : [],
     installed: inst,
     log: admin ? db.log : [],
-    storage: admin ? { used, cap: CAP } : null,
+    storage: admin ? { used, cap: CAP, sgdb: !!sgdbKey() } : null,
   };
 }
 
@@ -211,8 +233,13 @@ route('GET', /^\/api\/state$/, async (req, res, u) => json(res, 200, stateFor(u)
 const METHODS = { jazzcash: 'JazzCash', nayapay: 'NayaPay' };
 route('POST', /^\/api\/orders$/, async (req, res, u) => {
   const b = await readJson(req);
-  if (!METHODS[b.method]) return fail(res, 400, 'Pick JazzCash or NayaPay.');
-  if (!/^03\d{2}-?\d{7}$/.test(String(b.phone || '').replace(/\s/g, ''))) return fail(res, 400, 'Enter a valid mobile number like 0300-1234567.');
+  const isBank = b.method === 'bank';
+  if (isBank) { if (!bankInfo()) return fail(res, 400, 'Bank transfer is not set up yet.'); }
+  else {
+    if (!METHODS[b.method]) return fail(res, 400, 'Pick a payment method.');
+    if (!demoOn()) return fail(res, 400, 'JazzCash and NayaPay are not live yet. Pay by bank transfer.');
+    if (!/^03\d{2}-?\d{7}$/.test(String(b.phone || '').replace(/\s/g, ''))) return fail(res, 400, 'Enter a valid mobile number like 0300-1234567.');
+  }
   const g = gameOf(b.gameId); if (!g) return fail(res, 404, 'Game not found.');
   if (owns(u.handle, g.id)) return fail(res, 400, 'You already own this game.');
   let amount, seller = null, kind = 'Store';
@@ -225,16 +252,78 @@ route('POST', /^\/api\/orders$/, async (req, res, u) => {
     if (!g.listed) return fail(res, 400, 'This game is not for sale.');
     amount = sale(g);
   }
+  if (isBank) {
+    /* one open bank order per game per player: reuse it so the reference code stays the same */
+    const open = db.orders.find((x) => x.method === BANK && x.handle === u.handle && x.gameId === g.id && x.kind === kind && (x.listingId || null) === (b.listingId || null) && ['AWAITING', 'REVIEW'].includes(x.status));
+    if (open) { open.amount = amount; save(); return json(res, 200, { order: { id: open.id, ref: open.ref, amount, seller, status: open.status, txn: open.txn || '' }, bank: bankInfo() }); }
+    if (db.orders.filter((x) => x.method === BANK && x.handle === u.handle && ['AWAITING', 'REVIEW'].includes(x.status)).length >= 5) return fail(res, 400, 'You already have 5 bank orders waiting. Finish or wait for those first.');
+    const o = { id: 'ORD-' + crypto.randomBytes(3).toString('hex').toUpperCase(), ref: 'BK-' + crypto.randomBytes(3).toString('hex').toUpperCase(), method: BANK, handle: u.handle, gameId: g.id, listingId: b.listingId || null, kind, amount, seller, status: 'AWAITING', date: today() };
+    db.orders.push(o); save();
+    return json(res, 200, { order: { id: o.id, ref: o.ref, amount, seller, status: o.status, txn: '' }, bank: bankInfo() });
+  }
   const o = { id: 'ORD-' + crypto.randomBytes(3).toString('hex').toUpperCase(), ref: (b.method === 'jazzcash' ? 'JC-' : 'NP-') + crypto.randomBytes(4).toString('hex').toUpperCase(), method: METHODS[b.method], handle: u.handle, gameId: g.id, listingId: b.listingId || null, kind, amount, seller, status: 'PENDING', date: today() };
   db.orders.push(o); save();
   json(res, 200, { order: { id: o.id, ref: o.ref, amount, seller } });
 });
 
+/* the customer says they have paid and gives the transfer reference from their banking app */
+route('POST', /^\/api\/orders\/([\w-]+)\/bank-proof$/, async (req, res, u, m) => {
+  const b = await readJson(req);
+  const o = db.orders.find((x) => x.id === m[1] && x.handle === u.handle && x.method === BANK);
+  if (!o) return fail(res, 404, 'Order not found.');
+  if (!['AWAITING', 'REVIEW', 'REJECTED'].includes(o.status)) return fail(res, 400, 'This order is already ' + o.status.toLowerCase() + '.');
+  const txn = String(b.txn || '').trim().slice(0, 60);
+  if (txn.length < 4) return fail(res, 400, 'Enter the transaction ID or reference from your bank app (at least 4 characters).');
+  o.txn = txn; o.status = 'REVIEW'; o.reason = ''; o.proofAt = new Date().toISOString(); save();
+  json(res, 200, { ok: true, status: o.status });
+});
+
+/* admin: confirm that the money arrived (runs the same unlock code as a gateway webhook) */
+route('POST', /^\/api\/orders\/([\w-]+)\/bank-approve$/, async (req, res, u, m) => {
+  const o = db.orders.find((x) => x.id === m[1] && x.method === BANK);
+  if (!o) return fail(res, 404, 'Order not found.');
+  if (!['AWAITING', 'REVIEW'].includes(o.status)) return fail(res, 400, 'This order is already ' + o.status.toLowerCase() + '.');
+  o.status = 'PENDING';
+  const raw = JSON.stringify({ txn_ref: o.ref, amount: o.amount, status: 'SUCCESS' });
+  const r = handleWebhook('bank', raw, sign(raw));
+  if (r.status !== 'PAID') { addLog(u.handle, `Bank order ${o.id} could not be unlocked (${r.status})`); return fail(res, 409, r.status === 'FAILED' ? 'The game is no longer available, so the order was marked failed. Refund the customer.' : 'Could not confirm this order.'); }
+  addLog(u.handle, `Confirmed bank transfer ${o.ref} from @${o.handle}: PKR ${o.amount.toLocaleString('en-US')} for ${(gameOf(o.gameId) || {}).title || o.gameId}`);
+  json(res, 200, { ok: true });
+}, 'admin');
+
+route('POST', /^\/api\/orders\/([\w-]+)\/bank-reject$/, async (req, res, u, m) => {
+  const b = await readJson(req);
+  const o = db.orders.find((x) => x.id === m[1] && x.method === BANK);
+  if (!o) return fail(res, 404, 'Order not found.');
+  if (!['AWAITING', 'REVIEW'].includes(o.status)) return fail(res, 400, 'This order is already ' + o.status.toLowerCase() + '.');
+  o.status = 'REJECTED'; o.reason = String(b.reason || '').trim().slice(0, 120) || 'Payment not received.'; save();
+  addLog(u.handle, `Rejected bank transfer ${o.ref} from @${o.handle}: ${o.reason}`);
+  json(res, 200, { ok: true });
+}, 'admin');
+
+/* admin: where customers should send money, and whether the demo wallets are still switched on */
+route('POST', /^\/api\/settings\/payments$/, async (req, res, u) => {
+  const b = await readJson(req);
+  if (b.bank !== undefined) {
+    if (b.bank === null || !String(b.bank.iban || '').trim()) { delete db.settings.bank; addLog(u.handle, 'Removed the bank transfer details'); }
+    else {
+      const iban = ibanOk(b.bank.iban);
+      if (!iban) return fail(res, 400, 'That IBAN does not look right. Check it against your bank app (Pakistani IBANs are 24 characters and start with PK).');
+      db.settings.bank = { title: String(b.bank.title || '').trim().slice(0, 60), bank: String(b.bank.bank || '').trim().slice(0, 60), iban, note: String(b.bank.note || '').trim().slice(0, 160) };
+      addLog(u.handle, 'Updated the bank transfer details (IBAN ending ' + iban.slice(-4) + ')');
+    }
+  }
+  if (typeof b.demo === 'boolean') { db.settings.demo = b.demo; addLog(u.handle, 'Demo JazzCash/NayaPay simulator turned ' + (b.demo ? 'ON' : 'OFF')); }
+  save(); json(res, 200, { ok: true });
+}, 'admin');
+
 /* Simulator: signs a payload with the server secret and runs it through the real webhook handler. */
 route('POST', /^\/api\/dev\/simulate-webhook$/, async (req, res, u) => {
   const b = await readJson(req);
+  if (!demoOn()) return fail(res, 403, 'The payment simulator is switched off on this server.');
   const o = db.orders.find((x) => x.id === b.orderId && x.handle === u.handle);
   if (!o) return fail(res, 404, 'Order not found.');
+  if (o.method === BANK) return fail(res, 400, 'Bank transfers are confirmed by an admin, not by the simulator.');
   const raw = JSON.stringify({ txn_ref: o.ref, amount: o.amount, status: b.outcome === 'declined' ? 'DECLINED' : 'SUCCESS' });
   const method = o.method.toLowerCase();
   const r = handleWebhook(method, raw, sign(raw));
@@ -334,6 +423,8 @@ route('PUT', /^\/api\/upload\/(game|mod)\/([\w-]+)$/, async (req, res, u, m, url
 
 /* ---------- real posters + screenshots, found from the uploaded .exe (see artfinder.js) ---------- */
 const artfinder = require('./artfinder');
+const KEYF = path.join(DATA, 'steamgriddb-key.txt');
+const sgdbKey = () => (process.env.STEAMGRIDDB_KEY || (fs.existsSync(KEYF) ? fs.readFileSync(KEYF, 'utf8') : '')).trim();
 let artChain = Promise.resolve();
 for (const g of db.games || []) if (g.image && g.image.startsWith('/art/')) { delete g.image; delete g.shots; } // drop the old hand-drawn art
 const pickExe = (g) => {
@@ -347,12 +438,12 @@ function fillArt(id, { force = false, query = '' } = {}) {
   const run = async () => {
     const g = gameOf(id); if (!g || (!force && g.image)) return null;
     const ex = pickExe(g);
-    const r = await artfinder.findArt({ title: g.title, exeFile: ex.abs, exeRel: ex.rel, folder: ex.folder, query, destDir: path.join(FILES, 'games', id) });
+    const r = await artfinder.findArt({ title: g.title, exeFile: ex.abs, exeRel: ex.rel, folder: ex.folder, query, destDir: path.join(FILES, 'games', id), sgdbKey: sgdbKey() });
     const g2 = gameOf(id); if (!g2) return r;
     g2.artNote = r.note; g2.artStatus = r.status;
     if (r.status === 'ok') {
       const v = Date.now(); if (r.poster) g2.image = `/media/games/${id}/cover.jpg?v=${v}`; else delete g2.image;
-      g2.shots = Array.from({ length: r.shots }, (_, n) => `/media/games/${id}/shots/${n}.jpg?v=${v}`); g2.artSource = 'steam';
+      g2.shots = Array.from({ length: r.shots }, (_, n) => `/media/games/${id}/shots/${n}.jpg?v=${v}`); g2.artSource = r.source === 'steamgriddb' ? 'steamgriddb' : 'steam';
       if (r.meta.desc && (!g2.desc || /^added by an admin/i.test(g2.desc))) g2.desc = r.meta.desc;
       if (r.meta.desc && (!g2.tagline || /^new on gamebazaar/i.test(g2.tagline))) g2.tagline = r.meta.desc.split(/(?<=[.!?])\s/)[0].slice(0, 160);
       used = du(FILES);
@@ -362,6 +453,13 @@ function fillArt(id, { force = false, query = '' } = {}) {
   const p = artChain.then(run, run); artChain = p.catch(() => {}); return p;
 }
 if (process.env.ART_AUTO !== '0') setTimeout(() => { for (const g of db.games) if (!g.image && g.artStatus !== 'nomatch') fillArt(g.id).catch(() => {}); }, 2500);
+route('POST', /^\/api\/art-key$/, async (req, res, u) => {
+  const b = await readJson(req); const k = String(b.key || '').trim();
+  if (k && !/^[\w-]{16,100}$/.test(k)) return fail(res, 400, 'That does not look like a SteamGridDB key.');
+  if (k) fs.writeFileSync(KEYF, k, { mode: 0o600 }); else fs.rmSync(KEYF, { force: true });
+  for (const g of db.games) if (g.artStatus === 'nomatch' && !g.image) g.artStatus = '';
+  addLog(u.handle, k ? 'Saved a SteamGridDB key' : 'Removed the SteamGridDB key'); save(); json(res, 200, { ok: true, sgdb: !!k });
+}, 'admin');
 route('POST', /^\/api\/games\/([\w-]+)\/find-art$/, async (req, res, u, m) => {
   const g = gameOf(m[1]); if (!g) return fail(res, 404, 'Not found.');
   const b = await readJson(req); const r = await fillArt(g.id, { force: true, query: String(b.q || '').trim().slice(0, 100) });
@@ -534,7 +632,7 @@ function serveStatic(req, res, url) {
 }
 
 /* ---------- server ---------- */
-const server = http.createServer(async (req, res) => {
+const handler = async (req, res) => {
   try {
     const url = new URL(req.url, 'http://x');
     if (!url.pathname.startsWith('/api/')) return serveStatic(req, res, url);
@@ -549,17 +647,29 @@ const server = http.createServer(async (req, res) => {
       }
       return await r.fn(req, res, u, m, url);
     }
-    fail(res, 404, 'No such endpoint.');
+    fail(res, 404, `No such endpoint: ${req.method} ${req.url}`);
   } catch (e) {
     console.error(e);
     if (!res.headersSent) fail(res, 500, 'Server error.');
+    if (!res.headersSent) fail(res, 500, 'Server error.');
   }
-});
-server.requestTimeout = 0; // large uploads can take a long time
-server.listen(PORT, '0.0.0.0', () => {
-  console.log('\n  GameBazaar is running.\n');
-  console.log('  On this computer:   http://localhost:' + PORT);
-  for (const list of Object.values(os.networkInterfaces())) for (const i of list || []) if (i.family === 'IPv4' && !i.internal) console.log('  On your network:    http://' + i.address + ':' + PORT + '   (give this one to your friend)');
-  console.log('\n  Data and uploaded files are stored in: ' + DATA);
-  console.log('  Press Ctrl+C to stop.\n');
-});
+};
+if (require.main === module) {
+  const server = http.createServer(handler);
+  server.requestTimeout = 0; // large uploads can take a long time
+  server.listen(PORT, '0.0.0.0', () => {
+    console.log('\n  GameBazaar is running.\n');
+    console.log('  On this computer:   http://localhost:' + PORT);
+    for (const list of Object.values(os.networkInterfaces())) for (const i of list || []) if (i.family === 'IPv4' && !i.internal) console.log('  On your network:    http://' + i.address + ':' + PORT + '   (give this one to your friend)');
+    console.log('\n  Data and uploaded files are stored in: ' + DATA);
+    if (FRESH && OLD_DATA.length) {
+      console.log('\n  !! This is a NEW, EMPTY data folder, but older data was found:');
+      OLD_DATA.forEach((d) => console.log('       ' + d));
+      console.log('  To keep your games, accounts and images: close this window, copy that old "data" folder');
+      console.log('  into this server folder (replace the new one), then start again.\n');
+    }
+    console.log('  Press Ctrl+C to stop.\n');
+  });
+}
+
+module.exports = handler;
