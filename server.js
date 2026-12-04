@@ -103,21 +103,26 @@ const walk = (dir, base = '') => {
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml' };
 
 /* ---------- sessions and login throttling ---------- */
-const SESS = path.join(DATA, 'sessions.json');
-const sessions = new Map(fs.existsSync(SESS) ? (() => { try { return Object.entries(JSON.parse(fs.readFileSync(SESS, 'utf8'))).filter(([, v]) => v.exp > Date.now()); } catch (e) { return []; } })() : []);
-const saveSessions = () => { try { fs.writeFileSync(SESS, JSON.stringify(Object.fromEntries(sessions))); } catch (e) {} };
+const sessions = new Map();
+const saveSessions = () => {};
+const SESS_KEY = process.env.WEBHOOK_SECRET || crypto.createHash('sha256').update((db.users[0] && db.users[0].pw) || 'gb-secret').digest('hex');
 const fails = new Map();
 const parseCookies = (req) => Object.fromEntries((req.headers.cookie || '').split(';').map((c) => c.trim().split('=')).filter((x) => x[0]));
 const sessionUser = (req) => {
-  const t = parseCookies(req).gb; const s = t && sessions.get(t);
-  if (!s || s.exp < Date.now()) { if (t) sessions.delete(t); return null; }
-  const u = userOf(s.handle);
+  const raw = parseCookies(req).gb;
+  if (!raw || !raw.includes('.')) return null;
+  const [p, sig] = raw.split('.');
+  const expSig = crypto.createHmac('sha256', SESS_KEY).update(p).digest('base64url');
+  if (sig !== expSig) return null;
+  let s; try { s = JSON.parse(Buffer.from(p, 'base64url').toString('utf8')); } catch (e) { return null; }
+  if (!s || s.exp < Date.now()) return null;
+  const u = userOf(s.h);
   return u && !u.banned ? u : null;
 };
 const startSession = (res, u) => {
-  const t = crypto.randomBytes(24).toString('hex');
-  sessions.set(t, { handle: u.handle, exp: Date.now() + 7 * 864e5 }); saveSessions();
-  return { 'Set-Cookie': `gb=${t}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${7 * 86400}` };
+  const p = Buffer.from(JSON.stringify({ h: u.handle, exp: Date.now() + 7 * 864e5 })).toString('base64url');
+  const sig = crypto.createHmac('sha256', SESS_KEY).update(p).digest('base64url');
+  return { 'Set-Cookie': `gb=${p}.${sig}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${7 * 86400}` };
 };
 const pubUser = (u) => ({ handle: u.handle, name: u.name, role: u.role, since: u.since, trades: u.trades, bans: u.bans });
 
