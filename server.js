@@ -626,9 +626,10 @@ function serveStatic(req, res, url) {
   if (url.pathname.startsWith('/media/')) {
     const rel = safeRel(decodeURIComponent(url.pathname.slice(7)));
     if (!rel || !/^(games\/[\w-]+\/(cover\.\w+|shots\/\d\.\w+))$/.test(rel)) { res.writeHead(404); return res.end(); }
-    file = path.join(FILES, rel);
+    const bundled = path.join(__dirname, 'data', 'files', rel);
+    file = fs.existsSync(path.join(FILES, rel)) ? path.join(FILES, rel) : bundled;
   } else file = path.join(PUBLIC, url.pathname === '/' ? 'index.html' : url.pathname);
-  if (!file.startsWith(PUBLIC + path.sep) && !file.startsWith(FILES + path.sep)) { res.writeHead(403); return res.end(); }
+  if (!file.startsWith(PUBLIC + path.sep) && !file.startsWith(FILES + path.sep) && !file.startsWith(path.join(__dirname, 'data', 'files') + path.sep)) { res.writeHead(403); return res.end(); }
   fs.stat(file, (err, st) => {
     if (err || !st.isFile()) { res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('Not found'); }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream', 'Content-Length': st.size, 'Cache-Control': url.pathname.startsWith('/media/') ? 'public, max-age=3600' : 'no-cache' });
