@@ -1,0 +1,1055 @@
+{
+ "users": [
+  {
+   "handle": "Polarity",
+   "name": "Polarity",
+   "role": "admin",
+   "since": "2023-11-01",
+   "trades": 0,
+   "bans": 0,
+   "banned": false,
+   "reason": "",
+   "pw": "ed53ecf1a38298fc3124e7042bdad593:b27bb02aa2450fa5c4e552ce77e8a5ae4b6160a92f935884d9c6d89a635063fb"
+  },
+  {
+   "handle": "Orbit",
+   "name": "Orbit",
+   "role": "admin",
+   "since": "2023-11-01",
+   "trades": 0,
+   "bans": 0,
+   "banned": false,
+   "reason": "",
+   "pw": "c8200db7205b36feee4c904848a16b9b:1f7882f50d45afb56cabceea6648bbb938418ce982d46a86eb9d13b5994c7627"
+  },
+  {
+   "handle": "ayaan_pk",
+   "name": "Ayaan Khan",
+   "role": "player",
+   "since": "2024-03-14",
+   "trades": 3,
+   "bans": 0,
+   "banned": false,
+   "reason": "",
+   "pw": null
+  },
+  {
+   "handle": "ali_kx",
+   "name": "Ali K.",
+   "role": "player",
+   "since": "2023-05-02",
+   "trades": 0,
+   "bans": 0,
+   "banned": false,
+   "reason": "",
+   "pw": null
+  },
+  {
+   "handle": "zainabplays",
+   "name": "Zainab",
+   "role": "player",
+   "since": "2022-11-19",
+   "trades": 0,
+   "bans": 0,
+   "banned": false,
+   "reason": "",
+   "pw": null
+  },
+  {
+   "handle": "lahorigamer",
+   "name": "Lahori Gamer",
+   "role": "player",
+   "since": "2021-08-30",
+   "trades": 0,
+   "bans": 0,
+   "banned": false,
+   "reason": "",
+   "pw": null
+  },
+  {
+   "handle": "samiullah_",
+   "name": "Samiullah",
+   "role": "player",
+   "since": "2020-02-14",
+   "trades": 0,
+   "bans": 0,
+   "banned": false,
+   "reason": "",
+   "pw": null
+  },
+  {
+   "handle": "mehwish.m",
+   "name": "Mehwish M.",
+   "role": "player",
+   "since": "2024-01-08",
+   "trades": 0,
+   "bans": 0,
+   "banned": false,
+   "reason": "",
+   "pw": null
+  },
+  {
+   "handle": "noorulain",
+   "name": "Noorulain",
+   "role": "player",
+   "since": "2023-09-21",
+   "trades": 0,
+   "bans": 0,
+   "banned": false,
+   "reason": "",
+   "pw": null
+  },
+  {
+   "handle": "dev_ahmed",
+   "name": "Ahmed",
+   "role": "player",
+   "since": "2021-03-11",
+   "trades": 0,
+   "bans": 0,
+   "banned": false,
+   "reason": "",
+   "pw": null
+  }
+ ],
+ "games": [
+  {
+   "id": "bo6",
+   "title": "Call of Duty: Black Ops 6",
+   "publisher": "Activision",
+   "developer": "Treyarch / Raven Software",
+   "release": "2024-10-25",
+   "genres": [
+    "Shooter",
+    "Action"
+   ],
+   "price": 16000,
+   "disc": 25,
+   "rating": 78,
+   "art": {
+    "h1": 18,
+    "h2": 38,
+    "motif": "slash"
+   },
+   "listed": true,
+   "featured": false,
+   "hero": true,
+   "lowEnd": false,
+   "local": false,
+   "desc": "An early-1990s espionage campaign, fast 6v6 multiplayer and round-based Zombies. One license, no region lock, and you pay the exact retail price.",
+   "tagline": "An early-1990s espionage campaign, fast multiplayer and round-based Zombies in one license.",
+   "specs": {
+    "cpu": "Intel Core i5-8400 / Ryzen 5 2600",
+    "ram": "16 GB",
+    "gpu": "GTX 1060 6 GB",
+    "disk": "120 GB"
+   }
+  },
+  {
+   "id": "acs",
+   "title": "Assassin's Creed Shadows",
+   "publisher": "Ubisoft",
+   "developer": "Ubisoft Quebec",
+   "release": "2025-03-20",
+   "genres": [
+    "Action",
+    "Adventure",
+    "RPG"
+   ],
+   "price": 16000,
+   "disc": 30,
+   "rating": 82,
+   "art": {
+    "h1": 350,
+    "h2": 20,
+    "motif": "peaks"
+   },
+   "listed": true,
+   "featured": false,
+   "hero": true,
+   "lowEnd": false,
+   "local": false,
+   "desc": "An open-world action adventure in feudal Japan. Switch between a shinobi and a samurai, each with their own way of playing.",
+   "tagline": "Feudal Japan, two protagonists, one very large open world.",
+   "specs": {
+    "cpu": "Intel Core i5-8400 / Ryzen 5 2600",
+    "ram": "16 GB",
+    "gpu": "GTX 1070 8 GB",
+    "disk": "115 GB"
+   }
+  },
+  {
+   "id": "er",
+   "title": "Elden Ring",
+   "publisher": "Bandai Namco Entertainment",
+   "developer": "FromSoftware",
+   "release": "2022-02-25",
+   "genres": [
+    "RPG",
+    "Action"
+   ],
+   "price": 14000,
+   "disc": 35,
+   "rating": 92,
+   "art": {
+    "h1": 42,
+    "h2": 30,
+    "motif": "rings"
+   },
+   "listed": true,
+   "featured": false,
+   "hero": true,
+   "lowEnd": false,
+   "local": false,
+   "desc": "An open-world action RPG with deep build variety and demanding boss fights. Explore in any order.",
+   "tagline": "Roam the Lands Between in a huge open-world action RPG.",
+   "specs": {
+    "cpu": "Intel Core i5-6600 / Ryzen 5 1500X",
+    "ram": "8 GB",
+    "gpu": "GTX 960 4 GB",
+    "disk": "60 GB"
+   }
+  },
+  {
+   "id": "bg3",
+   "title": "Baldur's Gate 3",
+   "publisher": "Larian Studios",
+   "developer": "Larian Studios",
+   "release": "2023-08-03",
+   "genres": [
+    "RPG",
+    "Adventure"
+   ],
+   "price": 15000,
+   "disc": 0,
+   "rating": 96,
+   "art": {
+    "h1": 275,
+    "h2": 330,
+    "motif": "rings"
+   },
+   "listed": true,
+   "featured": false,
+   "hero": true,
+   "lowEnd": false,
+   "local": false,
+   "desc": "A party-based RPG built on tabletop rules. Choices change the story, and you can play alone or with friends.",
+   "tagline": "A party-based RPG with branching choices, solo or co-op.",
+   "specs": {
+    "cpu": "Intel Core i5-6600 / Ryzen 5 1500X",
+    "ram": "8 GB",
+    "gpu": "GTX 960 4 GB",
+    "disk": "150 GB"
+   }
+  },
+  {
+   "id": "fc25",
+   "title": "EA SPORTS FC 25",
+   "publisher": "Electronic Arts",
+   "developer": "EA Vancouver / EA Romania",
+   "release": "2024-09-27",
+   "genres": [
+    "Sports"
+   ],
+   "price": 15000,
+   "disc": 40,
+   "rating": 61,
+   "art": {
+    "h1": 150,
+    "h2": 190,
+    "motif": "rings"
+   },
+   "listed": true,
+   "featured": true,
+   "hero": false,
+   "lowEnd": false,
+   "local": false,
+   "desc": "Club and international football with licensed leagues, career mode and online seasons.",
+   "tagline": "",
+   "specs": {
+    "cpu": "Intel Core i5-6600 / Ryzen 5 1500X",
+    "ram": "8 GB",
+    "gpu": "GTX 960 4 GB",
+    "disk": "100 GB"
+   }
+  },
+  {
+   "id": "fh5",
+   "title": "Forza Horizon 5",
+   "publisher": "Xbox Game Studios",
+   "developer": "Playground Games",
+   "release": "2021-11-09",
+   "genres": [
+    "Racing"
+   ],
+   "price": 10500,
+   "disc": 40,
+   "rating": 94,
+   "art": {
+    "h1": 205,
+    "h2": 160,
+    "motif": "chevrons"
+   },
+   "listed": true,
+   "featured": true,
+   "hero": false,
+   "lowEnd": false,
+   "local": false,
+   "desc": "An open-world racing festival across a large, varied map with hundreds of cars to collect and tune.",
+   "tagline": "",
+   "specs": {
+    "cpu": "Intel Core i5-6600 / Ryzen 5 1500X",
+    "ram": "8 GB",
+    "gpu": "GTX 970 4 GB",
+    "disk": "110 GB"
+   }
+  },
+  {
+   "id": "cp",
+   "title": "Cyberpunk 2077",
+   "publisher": "CD PROJEKT RED",
+   "developer": "CD PROJEKT RED",
+   "release": "2020-12-10",
+   "genres": [
+    "RPG",
+    "Action"
+   ],
+   "price": 9000,
+   "disc": 65,
+   "rating": 86,
+   "art": {
+    "h1": 300,
+    "h2": 185,
+    "motif": "grid"
+   },
+   "listed": true,
+   "featured": true,
+   "hero": false,
+   "lowEnd": false,
+   "local": false,
+   "desc": "An open-world RPG set in Night City, a neon megacity full of corporate intrigue and cybernetic upgrades.",
+   "tagline": "",
+   "specs": {
+    "cpu": "Intel Core i5-6600 / Ryzen 5 1500X",
+    "ram": "8 GB",
+    "gpu": "GTX 960 4 GB",
+    "disk": "70 GB"
+   }
+  },
+  {
+   "id": "hades",
+   "title": "Hades",
+   "publisher": "Supergiant Games",
+   "developer": "Supergiant Games",
+   "release": "2020-09-17",
+   "genres": [
+    "Indie",
+    "Action",
+    "RPG"
+   ],
+   "price": 7000,
+   "disc": 40,
+   "rating": 98,
+   "art": {
+    "h1": 355,
+    "h2": 12,
+    "motif": "slash"
+   },
+   "listed": true,
+   "featured": true,
+   "hero": false,
+   "lowEnd": true,
+   "local": false,
+   "desc": "A fast roguelike where you fight out of the underworld, picking up gifts from the gods on each run.",
+   "tagline": "",
+   "specs": {
+    "cpu": "Intel Core i3 2nd gen / Pentium",
+    "ram": "4 GB",
+    "gpu": "Intel HD Graphics",
+    "disk": "15 GB"
+   }
+  },
+  {
+   "id": "stardew",
+   "title": "Stardew Valley",
+   "publisher": "ConcernedApe",
+   "developer": "ConcernedApe",
+   "release": "2016-02-26",
+   "genres": [
+    "Indie",
+    "Simulation"
+   ],
+   "price": 1500,
+   "disc": 0,
+   "rating": 98,
+   "art": {
+    "h1": 95,
+    "h2": 140,
+    "motif": "pixels"
+   },
+   "listed": true,
+   "featured": true,
+   "hero": false,
+   "lowEnd": true,
+   "local": false,
+   "desc": "Inherit a farm, grow crops, befriend the village and dig into the mines at your own pace.",
+   "tagline": "",
+   "specs": {
+    "cpu": "Intel Core i3 2nd gen / Pentium",
+    "ram": "4 GB",
+    "gpu": "Intel HD Graphics",
+    "disk": "500 MB"
+   }
+  },
+  {
+   "id": "hk",
+   "title": "Hollow Knight",
+   "publisher": "Team Cherry",
+   "developer": "Team Cherry",
+   "release": "2017-02-24",
+   "genres": [
+    "Indie",
+    "Action",
+    "Adventure"
+   ],
+   "price": 1500,
+   "disc": 50,
+   "rating": 97,
+   "art": {
+    "h1": 225,
+    "h2": 250,
+    "motif": "peaks"
+   },
+   "listed": true,
+   "featured": false,
+   "hero": false,
+   "lowEnd": true,
+   "local": false,
+   "desc": "A hand-drawn action adventure through a ruined insect kingdom of caves, bosses and secrets.",
+   "tagline": "",
+   "specs": {
+    "cpu": "Intel Core i3 2nd gen / Pentium",
+    "ram": "4 GB",
+    "gpu": "Intel HD Graphics",
+    "disk": "9 GB"
+   }
+  },
+  {
+   "id": "celeste",
+   "title": "Celeste",
+   "publisher": "Maddy Makes Games",
+   "developer": "Maddy Makes Games",
+   "release": "2018-01-25",
+   "genres": [
+    "Indie",
+    "Action"
+   ],
+   "price": 1700,
+   "disc": 60,
+   "rating": 97,
+   "art": {
+    "h1": 330,
+    "h2": 200,
+    "motif": "peaks"
+   },
+   "listed": true,
+   "featured": false,
+   "hero": false,
+   "lowEnd": true,
+   "local": false,
+   "desc": "A tight platformer about climbing a mountain, with an assist mode and plenty of fan-made maps.",
+   "tagline": "",
+   "specs": {
+    "cpu": "Intel Core i3 2nd gen / Pentium",
+    "ram": "4 GB",
+    "gpu": "Intel HD Graphics",
+    "disk": "1.2 GB"
+   }
+  },
+  {
+   "id": "skyrim",
+   "title": "Skyrim Special Edition",
+   "publisher": "Bethesda Softworks",
+   "developer": "Bethesda Game Studios",
+   "release": "2016-10-28",
+   "genres": [
+    "RPG",
+    "Adventure"
+   ],
+   "price": 5500,
+   "disc": 70,
+   "rating": 93,
+   "art": {
+    "h1": 200,
+    "h2": 215,
+    "motif": "peaks"
+   },
+   "listed": true,
+   "featured": false,
+   "hero": false,
+   "lowEnd": false,
+   "local": false,
+   "desc": "An open-world fantasy RPG with a huge mod scene and hundreds of hours of quests.",
+   "tagline": "",
+   "specs": {
+    "cpu": "Intel Core i5-6600 / Ryzen 5 1500X",
+    "ram": "8 GB",
+    "gpu": "GTX 960 4 GB",
+    "disk": "12 GB"
+   }
+  },
+  {
+   "id": "w3",
+   "title": "The Witcher 3: Wild Hunt",
+   "publisher": "CD PROJEKT RED",
+   "developer": "CD PROJEKT RED",
+   "release": "2015-05-19",
+   "genres": [
+    "RPG",
+    "Adventure"
+   ],
+   "price": 3500,
+   "disc": 80,
+   "rating": 96,
+   "art": {
+    "h1": 8,
+    "h2": 45,
+    "motif": "peaks"
+   },
+   "listed": true,
+   "featured": false,
+   "hero": false,
+   "lowEnd": false,
+   "local": false,
+   "desc": "A story-driven open-world RPG that follows monster hunter Geralt across a war-torn continent.",
+   "tagline": "",
+   "specs": {
+    "cpu": "Intel Core i5-6600 / Ryzen 5 1500X",
+    "ram": "8 GB",
+    "gpu": "GTX 770 2 GB",
+    "disk": "50 GB"
+   }
+  },
+  {
+   "id": "rickshaw",
+   "title": "Rickshaw Rush",
+   "publisher": "Chai Break Studios",
+   "developer": "Chai Break Studios",
+   "release": "2025-08-14",
+   "genres": [
+    "Racing",
+    "Indie"
+   ],
+   "price": 1200,
+   "disc": 20,
+   "rating": 91,
+   "art": {
+    "h1": 160,
+    "h2": 55,
+    "motif": "chevrons"
+   },
+   "listed": true,
+   "featured": false,
+   "hero": false,
+   "lowEnd": true,
+   "local": true,
+   "desc": "Weave a decorated rickshaw through packed city streets in short arcade races. Made by a Karachi indie team.",
+   "tagline": "",
+   "specs": {
+    "cpu": "Intel Core i3 2nd gen / Pentium",
+    "ram": "4 GB",
+    "gpu": "Intel HD Graphics",
+    "disk": "800 MB"
+   }
+  },
+  {
+   "id": "dastaan",
+   "title": "Dastaan",
+   "publisher": "Mehrab Interactive",
+   "developer": "Mehrab Interactive",
+   "release": "2026-03-03",
+   "genres": [
+    "Adventure",
+    "Indie"
+   ],
+   "price": 1800,
+   "disc": 0,
+   "rating": 94,
+   "art": {
+    "h1": 28,
+    "h2": 320,
+    "motif": "pixels"
+   },
+   "listed": true,
+   "featured": false,
+   "hero": false,
+   "lowEnd": true,
+   "local": true,
+   "desc": "A narrative adventure told through letters, radio plays and old family recipes. Made in Lahore.",
+   "tagline": "",
+   "specs": {
+    "cpu": "Intel Core i3 2nd gen / Pentium",
+    "ram": "4 GB",
+    "gpu": "Intel HD Graphics",
+    "disk": "1 GB"
+   }
+  }
+ ],
+ "mods": [
+  {
+   "id": "m1",
+   "gameId": "skyrim",
+   "name": "Ultra Textures Lite",
+   "author": "HimalayaMods",
+   "released": "2025-02-11",
+   "verified": true,
+   "downloads": 48210,
+   "size": 900,
+   "ver": "2.1",
+   "desc": "1K texture set tuned for 4 GB systems."
+  },
+  {
+   "id": "m2",
+   "gameId": "skyrim",
+   "name": "Unofficial Patch Rebuild",
+   "author": "PatchWorks",
+   "released": "2024-11-02",
+   "verified": true,
+   "downloads": 91340,
+   "size": 45,
+   "ver": "5.0",
+   "desc": "Community bug fixes, rebuilt from source."
+  },
+  {
+   "id": "m3",
+   "gameId": "skyrim",
+   "name": "Lighting Overhaul",
+   "author": "LumenTeam",
+   "released": "2025-07-19",
+   "verified": true,
+   "downloads": 27650,
+   "size": 210,
+   "ver": "1.4",
+   "desc": "Softer interiors and a darker night sky."
+  },
+  {
+   "id": "m4",
+   "gameId": "skyrim",
+   "name": "Lahore Nights Armor Set",
+   "author": "DesiCrafter",
+   "released": "2026-09-20",
+   "verified": false,
+   "downloads": 1820,
+   "size": 160,
+   "ver": "0.9",
+   "desc": "Embroidered armor set. Waiting for review."
+  },
+  {
+   "id": "m5",
+   "gameId": "skyrim",
+   "name": "ScriptHook Lite",
+   "author": "xeno_dev",
+   "released": "2026-10-30",
+   "verified": false,
+   "downloads": 640,
+   "size": 8,
+   "ver": "0.3",
+   "desc": "Extra script functions. Needs a code review."
+  },
+  {
+   "id": "m6",
+   "gameId": "cp",
+   "name": "Streetwear Pack Vol. 1",
+   "author": "NeoThread",
+   "released": "2025-04-08",
+   "verified": true,
+   "downloads": 33100,
+   "size": 320,
+   "ver": "1.2",
+   "desc": "Forty new jackets and sneakers."
+  },
+  {
+   "id": "m7",
+   "gameId": "cp",
+   "name": "Low-spec Boost Config",
+   "author": "FPSMonk",
+   "released": "2025-10-22",
+   "verified": true,
+   "downloads": 58900,
+   "size": 1,
+   "ver": "3.0",
+   "desc": "Config tweaks for low-end laptops."
+  },
+  {
+   "id": "m8",
+   "gameId": "cp",
+   "name": "Photo Mode Plus",
+   "author": "FrameGhost",
+   "released": "2026-08-02",
+   "verified": false,
+   "downloads": 2410,
+   "size": 14,
+   "ver": "0.7",
+   "desc": "More poses and filters. Waiting for review."
+  },
+  {
+   "id": "m9",
+   "gameId": "w3",
+   "name": "HD Reworked Lite",
+   "author": "RedwoodUI",
+   "released": "2024-12-12",
+   "verified": true,
+   "downloads": 40220,
+   "size": 780,
+   "ver": "2.0",
+   "desc": "Sharper textures without the VRAM cost."
+  },
+  {
+   "id": "m10",
+   "gameId": "w3",
+   "name": "Quest Rebalance",
+   "author": "BlackSun",
+   "released": "2026-06-14",
+   "verified": false,
+   "downloads": 3390,
+   "size": 6,
+   "ver": "0.5",
+   "desc": "Adjusts rewards and difficulty. Waiting for review."
+  },
+  {
+   "id": "m11",
+   "gameId": "er",
+   "name": "Colorblind UI",
+   "author": "AccessPlay",
+   "released": "2025-09-05",
+   "verified": true,
+   "downloads": 15440,
+   "size": 12,
+   "ver": "1.1",
+   "desc": "High-contrast icons and map markers."
+  },
+  {
+   "id": "m12",
+   "gameId": "er",
+   "name": "Lobby Link Co-op",
+   "author": "PartyForge",
+   "released": "2026-10-11",
+   "verified": false,
+   "downloads": 5120,
+   "size": 25,
+   "ver": "0.2",
+   "desc": "Peer-to-peer co-op helper. Waiting for review."
+  },
+  {
+   "id": "m13",
+   "gameId": "fh5",
+   "name": "Karachi Plates Pack",
+   "author": "SeaViewRacers",
+   "released": "2026-02-27",
+   "verified": true,
+   "downloads": 8850,
+   "size": 40,
+   "ver": "1.0",
+   "desc": "Local number plates for every car."
+  },
+  {
+   "id": "m14",
+   "gameId": "stardew",
+   "name": "Desi Crops & Mithai",
+   "author": "KisanCodes",
+   "released": "2025-05-30",
+   "verified": true,
+   "downloads": 22710,
+   "size": 18,
+   "ver": "1.6",
+   "desc": "New crops, recipes and festival stalls."
+  },
+  {
+   "id": "m15",
+   "gameId": "stardew",
+   "name": "Bigger Backpack",
+   "author": "ChestMaster",
+   "released": "2024-08-17",
+   "verified": true,
+   "downloads": 67450,
+   "size": 2,
+   "ver": "2.2",
+   "desc": "More inventory rows."
+  },
+  {
+   "id": "m16",
+   "gameId": "stardew",
+   "name": "Auto-Sell Chest",
+   "author": "lazyfarmer",
+   "released": "2026-10-01",
+   "verified": false,
+   "downloads": 980,
+   "size": 1,
+   "ver": "0.4",
+   "desc": "Sells items overnight. Waiting for review."
+  },
+  {
+   "id": "m17",
+   "gameId": "hk",
+   "name": "Boss Rush Mode",
+   "author": "VoidWalkr",
+   "released": "2025-03-14",
+   "verified": true,
+   "downloads": 19200,
+   "size": 5,
+   "ver": "1.0",
+   "desc": "Fight every boss back to back."
+  },
+  {
+   "id": "m18",
+   "gameId": "hk",
+   "name": "Custom Charms Pack",
+   "author": "ShellSmith",
+   "released": "2026-07-09",
+   "verified": false,
+   "downloads": 1530,
+   "size": 3,
+   "ver": "0.6",
+   "desc": "New charms. Waiting for review."
+  },
+  {
+   "id": "m19",
+   "gameId": "bg3",
+   "name": "Dialogue Reader (Urdu subtitles)",
+   "author": "Zubaan",
+   "released": "2026-01-22",
+   "verified": true,
+   "downloads": 6120,
+   "size": 9,
+   "ver": "1.3",
+   "desc": "Full Urdu subtitles for all dialogue."
+  },
+  {
+   "id": "m20",
+   "gameId": "bg3",
+   "name": "Party Size 6",
+   "author": "CampfireDev",
+   "released": "2026-09-03",
+   "verified": false,
+   "downloads": 4770,
+   "size": 4,
+   "ver": "0.8",
+   "desc": "Adds two party slots. Waiting for review."
+  },
+  {
+   "id": "m21",
+   "gameId": "celeste",
+   "name": "Strawberry Jam Maps Vol. 2",
+   "author": "SummitSet",
+   "released": "2025-06-06",
+   "verified": true,
+   "downloads": 11080,
+   "size": 70,
+   "ver": "2.0",
+   "desc": "Thirty fan-made levels."
+  },
+  {
+   "id": "m22",
+   "gameId": "celeste",
+   "name": "Practice Assist+",
+   "author": "DashMaster",
+   "released": "2026-11-04",
+   "verified": false,
+   "downloads": 720,
+   "size": 2,
+   "ver": "0.1",
+   "desc": "Checkpoints and a ghost replay. Waiting for review."
+  },
+  {
+   "id": "m23",
+   "gameId": "hades",
+   "name": "Boon Tracker",
+   "author": "Olympus.gg",
+   "released": "2025-12-01",
+   "verified": true,
+   "downloads": 7340,
+   "size": 1,
+   "ver": "1.2",
+   "desc": "Shows which boons you have left to find."
+  }
+ ],
+ "libs": {
+  "ayaan_pk": [
+   {
+    "gameId": "stardew",
+    "hours": 112,
+    "completion": 85,
+    "acquired": "2024-06-12",
+    "source": "Store"
+   },
+   {
+    "gameId": "skyrim",
+    "hours": 204,
+    "completion": 70,
+    "acquired": "2024-04-02",
+    "source": "Store"
+   },
+   {
+    "gameId": "celeste",
+    "hours": 14,
+    "completion": 100,
+    "acquired": "2024-09-03",
+    "source": "Store"
+   },
+   {
+    "gameId": "cp",
+    "hours": 86,
+    "completion": 62,
+    "acquired": "2025-01-19",
+    "source": "Store"
+   },
+   {
+    "gameId": "fh5",
+    "hours": 38,
+    "completion": 35,
+    "acquired": "2025-06-21",
+    "source": "Preloved"
+   }
+  ]
+ },
+ "ords": {
+  "ayaan_pk": [
+   {
+    "id": "ORD-5T8K2P",
+    "ref": "JC-4F9A2B71",
+    "method": "JazzCash",
+    "gameId": "skyrim",
+    "amount": 1650,
+    "kind": "Store",
+    "date": "2024-04-02",
+    "status": "PAID"
+   },
+   {
+    "id": "ORD-9C3M7D",
+    "ref": "NP-81D20AE4",
+    "method": "NayaPay",
+    "gameId": "stardew",
+    "amount": 1500,
+    "kind": "Store",
+    "date": "2024-06-12",
+    "status": "PAID"
+   },
+   {
+    "id": "ORD-2Q6X1B",
+    "ref": "JC-7B33C09F",
+    "method": "JazzCash",
+    "gameId": "celeste",
+    "amount": 680,
+    "kind": "Store",
+    "date": "2024-09-03",
+    "status": "PAID"
+   },
+   {
+    "id": "ORD-6H1V4N",
+    "ref": "NP-0AC95E12",
+    "method": "NayaPay",
+    "gameId": "cp",
+    "amount": 3150,
+    "kind": "Store",
+    "date": "2025-01-19",
+    "status": "PAID"
+   },
+   {
+    "id": "ORD-3W7R9Z",
+    "ref": "JC-C41E88D6",
+    "method": "JazzCash",
+    "gameId": "fh5",
+    "amount": 4800,
+    "kind": "Preloved",
+    "date": "2025-06-21",
+    "status": "PAID"
+   }
+  ]
+ },
+ "listings": [
+  {
+   "id": "pl1",
+   "gameId": "bo6",
+   "seller": "ali_kx",
+   "since": "2023-05-02",
+   "completion": 100,
+   "hours": 41,
+   "price": 4500,
+   "listed": "2d ago"
+  },
+  {
+   "id": "pl2",
+   "gameId": "acs",
+   "seller": "zainabplays",
+   "since": "2022-11-19",
+   "completion": 45,
+   "hours": 22,
+   "price": 9200,
+   "listed": "5h ago"
+  },
+  {
+   "id": "pl3",
+   "gameId": "fc25",
+   "seller": "lahorigamer",
+   "since": "2021-08-30",
+   "completion": 100,
+   "hours": 130,
+   "price": 6350,
+   "listed": "1d ago"
+  },
+  {
+   "id": "pl4",
+   "gameId": "er",
+   "seller": "samiullah_",
+   "since": "2020-02-14",
+   "completion": 100,
+   "hours": 160,
+   "price": 3700,
+   "listed": "3d ago"
+  },
+  {
+   "id": "pl5",
+   "gameId": "bg3",
+   "seller": "mehwish.m",
+   "since": "2024-01-08",
+   "completion": 30,
+   "hours": 48,
+   "price": 6500,
+   "listed": "1w ago"
+  },
+  {
+   "id": "pl6",
+   "gameId": "hades",
+   "seller": "noorulain",
+   "since": "2023-09-21",
+   "completion": 100,
+   "hours": 72,
+   "price": 1850,
+   "listed": "4d ago"
+  },
+  {
+   "id": "pl7",
+   "gameId": "cp",
+   "seller": "dev_ahmed",
+   "since": "2021-03-11",
+   "completion": 100,
+   "hours": 120,
+   "price": 2400,
+   "listed": "6d ago"
+  }
+ ],
+ "inst": {},
+ "orders": [],
+ "log": [
+  {
+   "t": "09:12:41",
+   "admin": "Polarity",
+   "text": "Verified mod \"Boon Tracker\""
+  },
+  {
+   "t": "09:05:07",
+   "admin": "Orbit",
+   "text": "Added game \"Dastaan\" to the store"
+  }
+ ],
+ "seq": 100
+}
