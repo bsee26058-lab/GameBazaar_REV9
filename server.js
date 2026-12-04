@@ -635,7 +635,7 @@ function serveStatic(req, res, url) {
 const handler = async (req, res) => {
   try {
     const url = new URL(req.url, 'http://x');
-    if (!url.pathname.startsWith('/api/')) return serveStatic(req, res, url);
+    if (url.pathname === '/api/index.js' && url.searchParams.get('__p')) { url.pathname = url.searchParams.get('__p'); url.searchParams.delete('__p'); }
     for (const r of routes) {
       if (r.method !== req.method) continue;
       const m = r.re.exec(url.pathname); if (!m) continue;
