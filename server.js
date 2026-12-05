@@ -73,7 +73,7 @@ const readRaw = (req, limit = 1e6) => new Promise((ok, no) => {
 });
 const readJson = async (req) => { const b = await readRaw(req); try { return b.length ? JSON.parse(b) : {}; } catch (e) { return {}; } };
 /* storage cap: everything under data/files, including covers and half-finished uploads */
-const CAP = Math.round((+process.env.STORAGE_CAP_GB || 20) * 1e9);
+const CAP = Math.round((+process.env.STORAGE_CAP_GB || 100) * 1e9);
 const du = (dir) => { let n = 0; if (!fs.existsSync(dir)) return 0; for (const e of fs.readdirSync(dir, { withFileTypes: true })) { const p = path.join(dir, e.name); n += e.isDirectory() ? du(p) : fs.statSync(p).size; } return n; };
 let used = du(FILES);
 const fmtSize = (b) => (b >= 1e9 ? +(b / 1e9).toFixed(1) + ' GB' : b >= 1e6 ? Math.round(b / 1e6) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB');
@@ -103,26 +103,21 @@ const walk = (dir, base = '') => {
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml' };
 
 /* ---------- sessions and login throttling ---------- */
-const sessions = new Map();
-const saveSessions = () => {};
-const SESS_KEY = process.env.WEBHOOK_SECRET || crypto.createHash('sha256').update((db.users[0] && db.users[0].pw) || 'gb-secret').digest('hex');
+const SESS = path.join(DATA, 'sessions.json');
+const sessions = new Map(fs.existsSync(SESS) ? (() => { try { return Object.entries(JSON.parse(fs.readFileSync(SESS, 'utf8'))).filter(([, v]) => v.exp > Date.now()); } catch (e) { return []; } })() : []);
+const saveSessions = () => { try { fs.writeFileSync(SESS, JSON.stringify(Object.fromEntries(sessions))); } catch (e) {} };
 const fails = new Map();
 const parseCookies = (req) => Object.fromEntries((req.headers.cookie || '').split(';').map((c) => c.trim().split('=')).filter((x) => x[0]));
 const sessionUser = (req) => {
-  const raw = parseCookies(req).gb;
-  if (!raw || !raw.includes('.')) return null;
-  const [p, sig] = raw.split('.');
-  const expSig = crypto.createHmac('sha256', SESS_KEY).update(p).digest('base64url');
-  if (sig !== expSig) return null;
-  let s; try { s = JSON.parse(Buffer.from(p, 'base64url').toString('utf8')); } catch (e) { return null; }
-  if (!s || s.exp < Date.now()) return null;
-  const u = userOf(s.h);
+  const t = parseCookies(req).gb; const s = t && sessions.get(t);
+  if (!s || s.exp < Date.now()) { if (t) sessions.delete(t); return null; }
+  const u = userOf(s.handle);
   return u && !u.banned ? u : null;
 };
 const startSession = (res, u) => {
-  const p = Buffer.from(JSON.stringify({ h: u.handle, exp: Date.now() + 7 * 864e5 })).toString('base64url');
-  const sig = crypto.createHmac('sha256', SESS_KEY).update(p).digest('base64url');
-  return { 'Set-Cookie': `gb=${p}.${sig}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${7 * 86400}` };
+  const t = crypto.randomBytes(24).toString('hex');
+  sessions.set(t, { handle: u.handle, exp: Date.now() + 7 * 864e5 }); saveSessions();
+  return { 'Set-Cookie': `gb=${t}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${7 * 86400}` };
 };
 const pubUser = (u) => ({ handle: u.handle, name: u.name, role: u.role, since: u.since, trades: u.trades, bans: u.bans });
 
@@ -446,6 +441,7 @@ function fillArt(id, { force = false, query = '' } = {}) {
     const r = await artfinder.findArt({ title: g.title, exeFile: ex.abs, exeRel: ex.rel, folder: ex.folder, query, destDir: path.join(FILES, 'games', id), sgdbKey: sgdbKey() });
     const g2 = gameOf(id); if (!g2) return r;
     g2.artNote = r.note; g2.artStatus = r.status;
+    console.log('[art] ' + g2.title + ': ' + r.status + (r.note ? ' - ' + r.note : ''));
     if (r.status === 'ok') {
       const v = Date.now(); if (r.poster) g2.image = `/media/games/${id}/cover.jpg?v=${v}`; else delete g2.image;
       g2.shots = Array.from({ length: r.shots }, (_, n) => `/media/games/${id}/shots/${n}.jpg?v=${v}`); g2.artSource = r.source === 'steamgriddb' ? 'steamgriddb' : 'steam';
@@ -457,7 +453,14 @@ function fillArt(id, { force = false, query = '' } = {}) {
   };
   const p = artChain.then(run, run); artChain = p.catch(() => {}); return p;
 }
-if (process.env.ART_AUTO !== '0') setTimeout(() => { for (const g of db.games) if (!g.image && g.artStatus !== 'nomatch') fillArt(g.id).catch(() => {}); }, 2500);
+/* look for images shortly after start, then every 10 minutes (a game with no match is left alone; one that could not reach Steam is tried again) */
+const artSweep = () => { for (const g of db.games) if (!g.image && g.artStatus !== 'nomatch') fillArt(g.id).catch(() => {}); };
+if (process.env.ART_AUTO !== '0') { setTimeout(artSweep, 2500); setInterval(artSweep, 10 * 60 * 1000).unref(); }
+route('POST', /^\/api\/games\/find-art-all$/, async (req, res, u) => {
+  const todo = db.games.filter((g) => !g.image);
+  for (const g of todo) { g.artStatus = ''; fillArt(g.id).catch(() => {}); }
+  addLog(u.handle, 'Started the image search for ' + todo.length + ' games'); save(); json(res, 200, { ok: true, count: todo.length });
+}, 'admin');
 route('POST', /^\/api\/art-key$/, async (req, res, u) => {
   const b = await readJson(req); const k = String(b.key || '').trim();
   if (k && !/^[\w-]{16,100}$/.test(k)) return fail(res, 400, 'That does not look like a SteamGridDB key.');
@@ -495,6 +498,17 @@ route('POST', /^\/api\/games\/([\w-]+)\/approve$/, async (req, res, u, m) => {
 route('POST', /^\/api\/games\/([\w-]+)\/listed$/, async (req, res, u, m) => {
   const g = gameOf(m[1]); const b = await readJson(req); if (!g) return fail(res, 404, 'Not found.');
   g.listed = !!b.on; addLog(u.handle, `${b.on ? 'Relisted' : 'Delisted'} "${g.title}"`); save(); json(res, 200, { ok: true });
+}, 'admin');
+route('POST', /^\/api\/games\/([\w-]+)\/delete$/, async (req, res, u, m) => {
+  const g = gameOf(m[1]); const b = await readJson(req); if (!g) return fail(res, 404, 'Not found.');
+  if (g.listed && !g.draft) return fail(res, 400, 'Delist it first. Only delisted games can be deleted.');
+  if (String(b.confirm || '').trim().toLowerCase() !== g.title.toLowerCase()) return fail(res, 400, 'Type the exact game title to confirm.');
+  const owners = Object.keys(db.libs).filter((h) => (db.libs[h] || []).some((x) => x.gameId === g.id));
+  if (owners.length || db.listings.some((l) => l.gameId === g.id)) return fail(res, 400, `Cannot delete: ${owners.length} player(s) own it or it is on Preloved. Leave it delisted instead.`);
+  try { const bd = path.join(DATA, 'backups'); fs.mkdirSync(bd, { recursive: true }); fs.copyFileSync(DBF, path.join(bd, 'before-delete-' + g.id + '.json')); } catch (e) {}
+  db.games = db.games.filter((x) => x !== g);
+  fs.rmSync(path.join(FILES, 'games', g.id), { recursive: true, force: true }); fs.rmSync(path.join(DATA, 'media', 'games', g.id), { recursive: true, force: true });
+  used = du(FILES); addLog(u.handle, `Deleted "${g.title}" for good`); save(); json(res, 200, { ok: true });
 }, 'admin');
 route('POST', /^\/api\/mods\/([\w-]+)\/review$/, async (req, res, u, m) => {
   const mod = db.mods.find((x) => x.id === m[1]); const b = await readJson(req); if (!mod) return fail(res, 404, 'Not found.');
@@ -626,10 +640,9 @@ function serveStatic(req, res, url) {
   if (url.pathname.startsWith('/media/')) {
     const rel = safeRel(decodeURIComponent(url.pathname.slice(7)));
     if (!rel || !/^(games\/[\w-]+\/(cover\.\w+|shots\/\d\.\w+))$/.test(rel)) { res.writeHead(404); return res.end(); }
-    const bundled = path.join(__dirname, 'data', 'files', rel);
-    file = fs.existsSync(path.join(FILES, rel)) ? path.join(FILES, rel) : bundled;
+    file = path.join(FILES, rel);
   } else file = path.join(PUBLIC, url.pathname === '/' ? 'index.html' : url.pathname);
-  if (!file.startsWith(PUBLIC + path.sep) && !file.startsWith(FILES + path.sep) && !file.startsWith(path.join(__dirname, 'data', 'files') + path.sep)) { res.writeHead(403); return res.end(); }
+  if (!file.startsWith(PUBLIC + path.sep) && !file.startsWith(FILES + path.sep)) { res.writeHead(403); return res.end(); }
   fs.stat(file, (err, st) => {
     if (err || !st.isFile()) { res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('Not found'); }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream', 'Content-Length': st.size, 'Cache-Control': url.pathname.startsWith('/media/') ? 'public, max-age=3600' : 'no-cache' });
@@ -638,10 +651,9 @@ function serveStatic(req, res, url) {
 }
 
 /* ---------- server ---------- */
-const handler = async (req, res) => {
+const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://x');
-    if (url.pathname === '/api/index.js' && url.searchParams.get('__p')) { url.pathname = url.searchParams.get('__p'); url.searchParams.delete('__p'); }
     if (!url.pathname.startsWith('/api/')) return serveStatic(req, res, url);
     for (const r of routes) {
       if (r.method !== req.method) continue;
@@ -654,29 +666,23 @@ const handler = async (req, res) => {
       }
       return await r.fn(req, res, u, m, url);
     }
-    fail(res, 404, `No such endpoint: ${req.method} ${req.url}`);
+    fail(res, 404, 'No such endpoint.');
   } catch (e) {
     console.error(e);
     if (!res.headersSent) fail(res, 500, 'Server error.');
-    if (!res.headersSent) fail(res, 500, 'Server error.');
   }
-};
-if (require.main === module) {
-  const server = http.createServer(handler);
-  server.requestTimeout = 0; // large uploads can take a long time
-  server.listen(PORT, '0.0.0.0', () => {
-    console.log('\n  GameBazaar is running.\n');
-    console.log('  On this computer:   http://localhost:' + PORT);
-    for (const list of Object.values(os.networkInterfaces())) for (const i of list || []) if (i.family === 'IPv4' && !i.internal) console.log('  On your network:    http://' + i.address + ':' + PORT + '   (give this one to your friend)');
-    console.log('\n  Data and uploaded files are stored in: ' + DATA);
-    if (FRESH && OLD_DATA.length) {
-      console.log('\n  !! This is a NEW, EMPTY data folder, but older data was found:');
-      OLD_DATA.forEach((d) => console.log('       ' + d));
-      console.log('  To keep your games, accounts and images: close this window, copy that old "data" folder');
-      console.log('  into this server folder (replace the new one), then start again.\n');
-    }
-    console.log('  Press Ctrl+C to stop.\n');
-  });
-}
-
-module.exports = handler;
+});
+server.requestTimeout = 0; // large uploads can take a long time
+server.listen(PORT, '0.0.0.0', () => {
+  console.log('\n  GameBazaar is running.\n');
+  console.log('  On this computer:   http://localhost:' + PORT);
+  for (const list of Object.values(os.networkInterfaces())) for (const i of list || []) if (i.family === 'IPv4' && !i.internal) console.log('  On your network:    http://' + i.address + ':' + PORT + '   (give this one to your friend)');
+  console.log('\n  Data and uploaded files are stored in: ' + DATA);
+  if (FRESH && OLD_DATA.length) {
+    console.log('\n  !! This is a NEW, EMPTY data folder, but older data was found:');
+    OLD_DATA.forEach((d) => console.log('       ' + d));
+    console.log('  To keep your games, accounts and images: close this window, copy that old "data" folder');
+    console.log('  into this server folder (replace the new one), then start again.\n');
+  }
+  console.log('  Press Ctrl+C to stop.\n');
+});
